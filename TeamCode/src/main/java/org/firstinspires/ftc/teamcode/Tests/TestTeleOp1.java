@@ -1,6 +1,7 @@
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.Components.DriveTrain;
 
@@ -17,6 +18,11 @@ public class TestTeleOp1 extends LinearOpMode {
         // ----------------------------
         drivetrain = new DriveTrain(hardwareMap);
         drivetrain.initialize();
+        // Match the robot-specific wheel directions used by the park-only OpModes.
+        drivetrain.leftFront.setDirection(DcMotorSimple.Direction.FORWARD);
+        drivetrain.leftBack.setDirection(DcMotorSimple.Direction.FORWARD);
+        drivetrain.rightFront.setDirection(DcMotorSimple.Direction.FORWARD);
+        drivetrain.rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addLine("DRIVETRAIN READY");
         telemetry.update();

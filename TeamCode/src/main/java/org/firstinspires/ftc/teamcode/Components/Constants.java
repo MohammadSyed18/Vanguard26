@@ -23,7 +23,7 @@ public class Constants {
             .leftFrontMotorName("leftFront")
             .leftFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .leftRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .rightFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
+            .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.REVERSE);
     public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1, 1);
 
@@ -36,7 +36,8 @@ public class Constants {
                     .leftFrontEncoderDirection(Encoder.FORWARD)
                     .leftRearEncoderDirection(Encoder.FORWARD)
                     .rightFrontEncoderDirection(Encoder.FORWARD)
-                    .rightRearEncoderDirection(Encoder.FORWARD);
+                    // This motor is reversed above, so reverse its encoder multiplier too.
+                    .rightRearEncoderDirection(Encoder.REVERSE);
 
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)
