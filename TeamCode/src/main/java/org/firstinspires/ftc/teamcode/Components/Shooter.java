@@ -20,18 +20,18 @@ public final class Shooter {
      * maxTicksPerSecond is a team-selected tested limit, not motor RPM.
      * Both motors must use the same encoder scale and gearing to the shared shaft.
      */
-    public Shooter(HardwareMap hardwareMap, String firstName, String secondName,
+    public Shooter(HardwareMap hardwareMap, String FIRST, String SECOND,
                    DcMotorSimple.Direction firstDirection, DcMotorSimple.Direction secondDirection,
                    DcMotor.ZeroPowerBehavior zeroPowerBehavior, double maxTicksPerSecond) {
-        if (firstName == null || firstName.trim().isEmpty()
-                || secondName == null || secondName.trim().isEmpty()
-                || firstName.equals(secondName)
+        if (FIRST == null || FIRST.trim().isEmpty()
+                || SECOND == null || SECOND.trim().isEmpty()
+                || FIRST.equals(SECOND)
                 || firstDirection == null || secondDirection == null || zeroPowerBehavior == null
                 || !Double.isFinite(maxTicksPerSecond) || maxTicksPerSecond <= 0) {
             throw new IllegalArgumentException("Supply distinct motor names, directions, stop behavior, and positive speed limit");
         }
-        first = hardwareMap.get(DcMotorEx.class, firstName);
-        second = hardwareMap.get(DcMotorEx.class, secondName);
+        first = hardwareMap.get(DcMotorEx.class, FIRST);
+        second = hardwareMap.get(DcMotorEx.class, SECOND);
         if (first == second) {
             throw new IllegalArgumentException("Shooter motors must be separate devices");
         }
