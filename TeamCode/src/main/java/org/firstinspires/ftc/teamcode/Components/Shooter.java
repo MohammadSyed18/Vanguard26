@@ -12,30 +12,24 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public final class Shooter {
     private final DcMotorEx first;
     private final DcMotorEx second;
-    private final double maxTicksPerSecond;
-    private double targetTicksPerSecond;
 
     /**
      * Directions must make both motors assist the shaft in the same physical direction.
-     * maxTicksPerSecond is a team-selected tested limit, not motor RPM.
-     * Both motors must use the same encoder scale and gearing to the shared shaft.
      */
     public Shooter(HardwareMap hardwareMap, String FIRST, String SECOND,
                    DcMotorSimple.Direction firstDirection, DcMotorSimple.Direction secondDirection,
-                   DcMotor.ZeroPowerBehavior zeroPowerBehavior, double maxTicksPerSecond) {
+                   DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         if (FIRST == null || FIRST.trim().isEmpty()
                 || SECOND == null || SECOND.trim().isEmpty()
                 || FIRST.equals(SECOND)
-                || firstDirection == null || secondDirection == null || zeroPowerBehavior == null
-                || !Double.isFinite(maxTicksPerSecond) || maxTicksPerSecond <= 0) {
-            throw new IllegalArgumentException("Supply distinct motor names, directions, stop behavior, and positive speed limit");
+                || firstDirection == null || secondDirection == null || zeroPowerBehavior == null) {
+            throw new IllegalArgumentException("Supply distinct motor names, directions, and stop behavior");
         }
         first = hardwareMap.get(DcMotorEx.class, FIRST);
         second = hardwareMap.get(DcMotorEx.class, SECOND);
         if (first == second) {
             throw new IllegalArgumentException("Shooter motors must be separate devices");
         }
-        this.maxTicksPerSecond = maxTicksPerSecond;
         stop();
         try {
             configure(first, firstDirection, zeroPowerBehavior);
@@ -50,32 +44,17 @@ public final class Shooter {
                                   DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         motor.setDirection(direction);
         motor.setZeroPowerBehavior(zeroPowerBehavior);
-        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    public void spin(double ticksPerSecond) {
-        command(ticksPerSecond, false);
-    }
-
-    /** Explicit reverse operation for clearing; also reverses the secondary transfer. */
-    public void reverse(double ticksPerSecond) {
-        command(ticksPerSecond, true);
-    }
-
-    private void command(double speed, boolean reverse) {
-        if (!Double.isFinite(speed) || speed < 0 || speed > maxTicksPerSecond) {
+    public void setPower(double power) {
+        if (!Double.isFinite(power) || power < -1 || power > 1) {
             stop();
-            throw new IllegalArgumentException("Speed must be between zero and the configured ticks/second limit");
+            throw new IllegalArgumentException("Power must be between -1 and 1");
         }
-        if (speed == 0) {
-            stop();
-            return;
-        }
-        double target = reverse ? -speed : speed;
         try {
-            first.setVelocity(target);
-            second.setVelocity(target);
-            targetTicksPerSecond = target;
+            first.setPower(power);
+            second.setPower(power);
         } catch (RuntimeException error) {
             stop();
             throw error;
@@ -83,7 +62,6 @@ public final class Shooter {
     }
 
     public void stop() {
-        targetTicksPerSecond = 0;
         try {
             first.setPower(0);
         } finally {
@@ -91,8 +69,12 @@ public final class Shooter {
         }
     }
 
-    public double getTargetTicksPerSecond() {
-        return targetTicksPerSecond;
+    public double getFirstPower() {
+        return first.getPower();
+    }
+
+    public double getSecondPower() {
+        return second.getPower();
     }
 
     public double getFirstTicksPerSecond() {
@@ -101,15 +83,5 @@ public final class Shooter {
 
     public double getSecondTicksPerSecond() {
         return second.getVelocity();
-    }
-
-    /** Instantaneous encoder check only: does not guarantee a shot or prevent feeding. */
-    public boolean isAtSpeed(double toleranceTicksPerSecond) {
-        if (!Double.isFinite(toleranceTicksPerSecond) || toleranceTicksPerSecond < 0) {
-            throw new IllegalArgumentException("Tolerance must be finite and nonnegative");
-        }
-        return targetTicksPerSecond > 0
-                && Math.abs(first.getVelocity() - targetTicksPerSecond) <= toleranceTicksPerSecond
-                && Math.abs(second.getVelocity() - targetTicksPerSecond) <= toleranceTicksPerSecond;
     }
 }

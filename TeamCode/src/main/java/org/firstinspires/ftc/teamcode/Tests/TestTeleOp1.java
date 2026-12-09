@@ -4,11 +4,14 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.Components.DriveTrain;
+import org.firstinspires.ftc.teamcode.Components.Constants;
+import org.firstinspires.ftc.teamcode.Components.TurretHood;
 
 @TeleOp(name = "TestTeleOp1")
 public class TestTeleOp1 extends LinearOpMode {
 
     private DriveTrain drivetrain;
+    private TurretHood hood;
 
     @Override
     public void runOpMode() {
@@ -18,6 +21,7 @@ public class TestTeleOp1 extends LinearOpMode {
         // ----------------------------
         drivetrain = new DriveTrain(hardwareMap);
         drivetrain.initialize();
+        hood = new TurretHood(hardwareMap);
         // Match the robot-specific wheel directions used by the park-only OpModes.
         drivetrain.leftFront.setDirection(DcMotorSimple.Direction.FORWARD);
         drivetrain.leftBack.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -51,6 +55,23 @@ public class TestTeleOp1 extends LinearOpMode {
                     strafe
             );
 
+            double triggerCommand =
+                    gamepad1.left_trigger - gamepad1.right_trigger;
+            drivetrain.shooter.setPower(
+                    Math.abs(triggerCommand) <= Constants.SHOOTER_TRIGGER_DEADBAND
+                            ? 0
+                            : triggerCommand * Constants.SHOOTER_TELEOP_MAX_POWER);
+
+            if (gamepad1.triangle) {
+                hood.setPosition(Constants.HOOD_TRIANGLE_POSITION);
+            } else if (gamepad1.circle) {
+                hood.setPosition(Constants.HOOD_CIRCLE_POSITION);
+            } else if (gamepad1.square) {
+                hood.setPosition(Constants.HOOD_SQUARE_POSITION);
+            } else if (gamepad1.cross) {
+                hood.setPosition(Constants.HOOD_X_POSITION);
+            }
+
             // ----------------------------
             // TELEMETRY
             // ----------------------------
@@ -71,6 +92,7 @@ public class TestTeleOp1 extends LinearOpMode {
                     "Rotation",
                     rotation
             );
+            telemetry.addData("Hood Servo Position", hood.getPosition());
 
             telemetry.addLine("=== MOTOR POWERS ===");
 

@@ -20,12 +20,11 @@ public class DriveTrain {
         rightBack = hardwareMap.get(DcMotorEx.class, "rightBack");
         shooter = new Shooter(
                 hardwareMap,
-                "FIRST",
-                "SECOND",
-                DcMotorSimple.Direction.FORWARD,
-                DcMotorSimple.Direction.REVERSE, // flip to FORWARD if they spin opposite ways
-                DcMotor.ZeroPowerBehavior.FLOAT,
-                2800.0); // max ticks/sec limit
+                Constants.SHOOTER_FIRST_MOTOR_NAME,
+                Constants.SHOOTER_SECOND_MOTOR_NAME,
+                Constants.SHOOTER_FIRST_DIRECTION,
+                Constants.SHOOTER_SECOND_DIRECTION,
+                Constants.SHOOTER_ZERO_POWER_BEHAVIOR);
     }
 
 
@@ -87,5 +86,6 @@ public class DriveTrain {
         leftBack.setPower(0);
         rightFront.setPower(0);
         rightBack.setPower(0);
+        shooter.stop();
     }
 }
